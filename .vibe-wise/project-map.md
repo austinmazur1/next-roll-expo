@@ -41,11 +41,18 @@ Implemented in step 1 (branch `step-1-foundation`, 2026-12-17):
 - `lib/supabase.ts`: single client; `accessToken` = Clerk session token via `getClerkInstance()`.
 - `lib/database.types.ts`: generated with `npx supabase gen types typescript --linked`.
 - `app/_layout.tsx`: QueryClientProvider inside ClerkProvider.
-- `app/index.tsx`: TEMPORARY Supabase connection check (replace in step 2).
+- `app/index.tsx`: TEMPORARY Supabase connection check (removed in step 2).
+
+Implemented in step 2 (branch `step-2-onboarding`, 2026-12-17):
+- `hooks/use-profile.ts`: `useProfile()` (key `['profile', userId]`), returns profile or null.
+- `app/_layout.tsx`: gate: signed out -> auth; signed in + pending -> spinner; error -> retry screen; no profile -> `onboarding`; profile -> `index`. Clears query cache when signed out.
+- `components/gate-screens.tsx`: spinner and retry screens.
+- `components/profile-form.tsx`: reusable profile fields (name, belt buttons, stripes 0-4, optional date via @react-native-community/datetimepicker; hidden on web).
+- `app/onboarding.tsx`: inserts profile (no id), invalidates profile query, sign-out link.
 - Verified: anon read returns [] and anon insert is rejected by RLS. Device check passed: signed-in user sees "connected, no profile yet" (2026-12-17).
 
 ## Main Flow
-App launch -> ClerkProvider loads session -> signed out? -> (auth) screens -> sign in -> index (home)
+App launch -> ClerkProvider loads session -> signed out? -> (auth) screens -> sign in -> profile check (spinner / retry on error) -> no profile? onboarding -> index (home)
 Home -> ? (session logging, focus items: not designed)
 App -> Supabase: supabase-js client, Clerk session token as accessToken
 Clerk identity -> Supabase data access: Supabase third-party auth (Clerk) verifies token; RLS uses auth.jwt()->>'sub'
