@@ -4,9 +4,29 @@
 Next Roll: BJJ practitioners log training sessions and keep a record of what to work on next session.
 
 ## Requirements
-- Log BJJ training sessions.
-- Record focus items for the next session.
-- Details (session fields, history views, etc.) not yet defined.
+Confirmed by learner (2026-12-17, planning restart):
+- v1 loop: log a session -> write focus items -> see open focus items before next session -> browse past sessions. Stats, streaks, sharing, coaches, gyms deferred.
+- Session fields: date, duration (minutes), type from fixed list (Gi, No-Gi, Open Mat, Drilling, Competition), optional notes.
+- Focus items have a status: open or done (with completion date); open items carry forward until marked done.
+- Home: open focus items, Log session action, quick-add focus item, quick view of last 2-3 sessions with a link to a full History tab.
+- Onboarding collects display name, belt color, stripes, optional promotion date.
+- v1 is online-only (saves require a connection; clear error + retry).
+- Platforms: iOS and Android first; web kept working but not a priority.
+Future ideas (learner, not v1): view past focus items, comments on focus items, spawn follow-ups from a focus item.
+
+## Agreed v1 plan (confirmed 2026-12-17, not yet implemented)
+- Data model (Supabase Postgres):
+  - profiles: id (Clerk user id, text PK), display_name, belt_color (enum), belt_stripes (int 0-4 CHECK), promotion_date (nullable).
+  - sessions: id, owner_id (default auth.jwt()->>'sub', FK profiles ON DELETE CASCADE), trained_on (date), duration_minutes, type (enum session_type), notes, created_at.
+  - follow_ups: id, owner_id (default + FK as above), session_id (nullable FK sessions ON DELETE SET NULL), body, completed_at (NULL = open), created_at.
+  - RLS: own-rows CRUD on all tables; follow_ups may only link to own session.
+  - log_session(...) Postgres function, SECURITY INVOKER, inserts session + focus items in one transaction.
+- Stack: Supabase native Clerk integration (accessToken = Clerk getToken); SQL migrations in supabase/migrations pushed to hosted project; generated TS types committed; TanStack Query.
+- Screens: tabs Home / History / Profile (header avatar removed); Log session full-screen modal; session detail pushed over tabs; onboarding gate when no profile row.
+- Account deletion: delete profiles row (cascades) then Clerk user.delete(); confirm modal warns all data is deleted. Needs Clerk "allow users to delete their accounts".
+- Build order: 1 Foundation, 2 Onboarding gate, 3 Log session, 4 Home, 5 History/detail, 6 Profile; each verified on device.
+- Roles: Claude writes most code; learner manages Clerk/Supabase dashboards and chooses parts to write.
+- Later: past focus items view, focus item comments, spawn follow-ups, discard-with-note, local Supabase (learning), Clerk webhook deletion (learning, better setup).
 
 ## Components
 Implemented (from template, verified):
@@ -16,19 +36,24 @@ Implemented (from template, verified):
 - `components/ui/*`: React Native Reusables UI components (NativeWind/Tailwind styling). `popover.tsx` is back to template (learner's FullWindowOverlay edit discarded on purpose).
 - `components/user-menu.tsx`: user menu (Clerk user).
 
-Not installed:
-- `@supabase/supabase-js` was removed when the learner discarded uncommitted changes (2026-12-17). `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` may still be in `.env`. No Supabase client code.
+Implemented in step 1 (branch `step-1-foundation`, 2026-12-17):
+- `supabase/`: CLI project; migration `create_profiles` (belt_color enum, profiles table, RLS own-row policies) pushed to hosted project kpxbuaozwsnlpsspbjas. CLI 3.x needs `--remote` for `db push`.
+- `lib/supabase.ts`: single client; `accessToken` = Clerk session token via `getClerkInstance()`.
+- `lib/database.types.ts`: generated with `npx supabase gen types typescript --linked`.
+- `app/_layout.tsx`: QueryClientProvider inside ClerkProvider.
+- `app/index.tsx`: TEMPORARY Supabase connection check (replace in step 2).
+- Verified: anon read returns [] and anon insert is rejected by RLS. Device check passed: signed-in user sees "connected, no profile yet" (2026-12-17).
 
 ## Main Flow
 App launch -> ClerkProvider loads session -> signed out? -> (auth) screens -> sign in -> index (home)
 Home -> ? (session logging, focus items: not designed)
-App -> Supabase: ? (not connected)
-Clerk identity -> Supabase data access: ? (not designed)
+App -> Supabase: supabase-js client, Clerk session token as accessToken
+Clerk identity -> Supabase data access: Supabase third-party auth (Clerk) verifies token; RLS uses auth.jwt()->>'sub'
 
 ## Data and Trust Boundaries
 - Auth: Clerk (publishable key in env; session tokens cached in secure store).
 - Data store: Supabase intended; schema, ownership rules, and how Clerk identity reaches Supabase (e.g. RLS) are unknown.
-- `.env` holds keys; `.gitignore` only ignores `.env*.local`, so `.env` is currently untracked but not ignored.
+- `.env` holds keys and is ignored by `.gitignore` (added in step 1).
 
 ## Build and Deployment
 - `npm run dev` / `ios` / `android` / `web` (expo start -c).
