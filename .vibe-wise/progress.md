@@ -30,3 +30,9 @@
 - Introduced (Claude explained): public Supabase key; Row Level Security; Clerk JWT passed to Supabase, user id via auth.jwt()->>'sub'.
 - Demonstrated: chose Clerk id as profile primary key; stated own-rows-only CRUD as access rule.
 - Needs reinforcement: distinction between JWT (session token) and user id claim; cross-owner foreign key references under RLS.
+
+## Tooling and upgrades
+- Learner decided: upgrade Expo SDK 56 -> 58 directly (skip a 57 stop); discarded uncommitted Supabase/index/popover changes on purpose before the upgrade.
+- Learner did not state a verification plan; Claude ran tsc, expo-doctor, web export and listed device flows to test.
+- Implemented (Claude, on branch `worktree-expo-sdk-58`): SDK 58 package alignment, @clerk/expo 3 -> 4 (only breaking changes: Expo 54+ minimum, native Google sign-in moved; app uses useSSO so unaffected), RN 0.88 ref types (`TextInputInstance`), `router.back` wrapped, TS 6 fixes (`baseUrl` removed, `css.d.ts`).
+- Introduced (Claude explained): an Expo SDK pins a compatible set of package versions; upgrades move them together.

@@ -109,7 +109,7 @@ export function VerifyEmailForm() {
               <Button className={cn("w-full", fetchStatus === 'fetching' && 'opacity-50')} onPress={onSubmit}>
                 <Text>Continue</Text>
               </Button>
-              <Button variant="link" className="mx-auto" onPress={router.back}>
+              <Button variant="link" className="mx-auto" onPress={() => router.back()}>
                 <Text>Cancel</Text>
               </Button>
             </View>
