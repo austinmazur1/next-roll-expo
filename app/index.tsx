@@ -69,6 +69,12 @@ export default function Screen() {
           </Text>
         </View>
         <View className="gap-2">
+          {/* TEMPORARY (step 3): entry point until Home is rebuilt in step 4. */}
+          <Link href="/log-session" asChild>
+            <Button>
+              <Text>Log session</Text>
+            </Button>
+          </Link>
           <Link href="https://go.clerk.com/8e6CCee" asChild>
             <Button size="sm">
               <Text>Explore Clerk Docs</Text>

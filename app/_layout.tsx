@@ -111,12 +111,19 @@ function Routes() {
       {/* Signed in and onboarded */}
       <Stack.Protected guard={!!isSignedIn && hasProfile}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="log-session" options={LOG_SESSION_SCREEN_OPTIONS} />
       </Stack.Protected>
 
       {/* Screens outside the guards are accessible to everyone (e.g. not found) */}
     </Stack>
   );
 }
+
+const LOG_SESSION_SCREEN_OPTIONS = {
+  presentation: 'fullScreenModal',
+  headerShown: false,
+  title: 'Log session',
+} as const;
 
 const ONBOARDING_SCREEN_OPTIONS = {
   headerShown: false,

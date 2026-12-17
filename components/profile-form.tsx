@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import type { Enums } from '@/lib/database.types';
+import { formatDateOnly, parseDateOnly, toDateOnly } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as React from 'react';
@@ -126,7 +127,7 @@ export function ProfileForm({
           <Label>Last promotion (optional)</Label>
           <View className="flex-row items-center gap-2">
             <Button variant="outline" size="sm" onPress={() => setShowDatePicker((v) => !v)}>
-              <Text>{promotionDate ? formatForDisplay(promotionDate) : 'Set date'}</Text>
+              <Text>{promotionDate ? formatDateOnly(promotionDate) : 'Set date'}</Text>
             </Button>
             {promotionDate ? (
               <Button
@@ -174,29 +175,4 @@ export function ProfileForm({
       </View>
     </View>
   );
-}
-
-/**
- * Postgres `date` columns are plain calendar days ('YYYY-MM-DD'). Build the string
- * from local date parts: `toISOString()` converts to UTC and can shift the day.
- */
-function toDateOnly(date: Date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-/** 'YYYY-MM-DD' -> local Date at midnight (new Date('YYYY-MM-DD') would parse as UTC). */
-function parseDateOnly(value: string) {
-  const [y, m, d] = value.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function formatForDisplay(value: string) {
-  return parseDateOnly(value).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
 }
