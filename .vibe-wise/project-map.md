@@ -36,19 +36,24 @@ Implemented (from template, verified):
 - `components/ui/*`: React Native Reusables UI components (NativeWind/Tailwind styling). `popover.tsx` is back to template (learner's FullWindowOverlay edit discarded on purpose).
 - `components/user-menu.tsx`: user menu (Clerk user).
 
-Not installed:
-- `@supabase/supabase-js` was removed when the learner discarded uncommitted changes (2026-12-17). `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_KEY` may still be in `.env`. No Supabase client code.
+Implemented in step 1 (branch `step-1-foundation`, 2026-12-17):
+- `supabase/`: CLI project; migration `create_profiles` (belt_color enum, profiles table, RLS own-row policies) pushed to hosted project kpxbuaozwsnlpsspbjas. CLI 3.x needs `--remote` for `db push`.
+- `lib/supabase.ts`: single client; `accessToken` = Clerk session token via `getClerkInstance()`.
+- `lib/database.types.ts`: generated with `npx supabase gen types typescript --linked`.
+- `app/_layout.tsx`: QueryClientProvider inside ClerkProvider.
+- `app/index.tsx`: TEMPORARY Supabase connection check (replace in step 2).
+- Verified: anon read returns [] and anon insert is rejected by RLS. Device check with a signed-in user pending.
 
 ## Main Flow
 App launch -> ClerkProvider loads session -> signed out? -> (auth) screens -> sign in -> index (home)
 Home -> ? (session logging, focus items: not designed)
-App -> Supabase: ? (not connected)
-Clerk identity -> Supabase data access: ? (not designed)
+App -> Supabase: supabase-js client, Clerk session token as accessToken
+Clerk identity -> Supabase data access: Supabase third-party auth (Clerk) verifies token; RLS uses auth.jwt()->>'sub'
 
 ## Data and Trust Boundaries
 - Auth: Clerk (publishable key in env; session tokens cached in secure store).
 - Data store: Supabase intended; schema, ownership rules, and how Clerk identity reaches Supabase (e.g. RLS) are unknown.
-- `.env` holds keys; `.gitignore` only ignores `.env*.local`, so `.env` is currently untracked but not ignored.
+- `.env` holds keys and is ignored by `.gitignore` (added in step 1).
 
 ## Build and Deployment
 - `npm run dev` / `ios` / `android` / `web` (expo start -c).
