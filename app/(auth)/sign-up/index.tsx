@@ -1,16 +1,14 @@
 import { SignUpForm } from '@/components/sign-up-form';
-import * as React from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScreenScrollView } from '@/components/screen-scroll-view';
+import { Platform } from 'react-native';
+
+// Sign-up opens as a modal: an iOS sheet sits below the status bar, Android's doesn't.
+const MODAL_TOP_INSET = Platform.OS === 'ios' ? 'none' : 'status-bar';
 
 export default function SignUpScreen() {
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName="sm:flex-1 items-center justify-center p-4 py-8 sm:py-4 sm:p-6 mt-safe ios:mt-0"
-      keyboardDismissMode="interactive">
-      <View className="w-full max-w-sm">
-        <SignUpForm />
-      </View>
-    </ScrollView>
+    <ScreenScrollView topInset={MODAL_TOP_INSET}>
+      <SignUpForm />
+    </ScreenScrollView>
   );
 }

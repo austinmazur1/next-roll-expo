@@ -8,6 +8,7 @@ import { MoonStarIcon, XIcon, SunIcon } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import { Image, type ImageStyle, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const LOGO = {
   light: require('@/assets/images/react-native-reusables-light.png'),
@@ -25,13 +26,22 @@ const LOGO_STYLE: ImageStyle = {
 };
 
 const SCREEN_OPTIONS = {
-  header: () => (
-    <View className="top-safe absolute left-0 right-0 flex-row justify-between px-4 py-2 web:mx-2">
+  header: () => <HomeHeader />,
+};
+
+function HomeHeader() {
+  // Floats over the screen, so it must start below the status bar / notch itself.
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      className="absolute left-0 right-0 flex-row justify-between px-4 py-2 web:mx-2"
+      style={{ top: insets.top }}>
       <ThemeToggle />
       <UserMenu />
     </View>
-  ),
-};
+  );
+}
 
 export default function Screen() {
   const { colorScheme } = useColorScheme();

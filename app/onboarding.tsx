@@ -6,8 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { useAuth, useUser } from '@clerk/expo';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as React from 'react';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScreenScrollView } from '@/components/screen-scroll-view';
+import { View } from 'react-native';
 
 /**
  * Onboarding: the only screen a signed-in user without a profile row can reach.
@@ -17,8 +17,6 @@ export default function OnboardingScreen() {
   const { userId, signOut } = useAuth();
   const { user } = useUser();
   const queryClient = useQueryClient();
-  // Real status bar / home indicator heights, so content never sits under them.
-  const insets = useSafeAreaInsets();
 
   const createProfile = useMutation({
     mutationFn: async (values: ProfileFormValues) => {
@@ -32,36 +30,30 @@ export default function OnboardingScreen() {
   });
 
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerClassName="sm:flex-1 items-center justify-center p-4 sm:p-6"
-      contentContainerStyle={{ paddingTop: insets.top + 32, paddingBottom: insets.bottom + 32 }}
-      keyboardDismissMode="interactive">
-      <View className="w-full max-w-sm gap-8">
-        <View className="gap-2">
-          <Text variant="h3">Welcome to Next Roll</Text>
-          <Text className="text-muted-foreground">
-            Tell us a bit about your training. You can change this later.
-          </Text>
-        </View>
-
-        <ProfileForm
-          initialValues={{
-            display_name: user?.firstName ?? '',
-            belt_color: 'white',
-            belt_stripes: 0,
-            promotion_date: null,
-          }}
-          submitLabel="Continue"
-          isSubmitting={createProfile.isPending}
-          submitError={createProfile.error ? createProfile.error.message : null}
-          onSubmit={(values) => createProfile.mutate(values)}
-        />
-
-        <Button variant="link" className="mx-auto" onPress={() => signOut()}>
-          <Text>Not you? Sign out</Text>
-        </Button>
+    <ScreenScrollView topInset="status-bar" className="gap-8">
+      <View className="gap-2">
+        <Text variant="h3">Welcome to Next Roll</Text>
+        <Text className="text-muted-foreground">
+          Tell us a bit about your training. You can change this later.
+        </Text>
       </View>
-    </ScrollView>
+
+      <ProfileForm
+        initialValues={{
+          display_name: user?.firstName ?? '',
+          belt_color: 'white',
+          belt_stripes: 0,
+          promotion_date: null,
+        }}
+        submitLabel="Continue"
+        isSubmitting={createProfile.isPending}
+        submitError={createProfile.error ? createProfile.error.message : null}
+        onSubmit={(values) => createProfile.mutate(values)}
+      />
+
+      <Button variant="link" className="mx-auto" onPress={() => signOut()}>
+        <Text>Not you? Sign out</Text>
+      </Button>
+    </ScreenScrollView>
   );
 }

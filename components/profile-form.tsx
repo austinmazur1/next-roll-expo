@@ -165,7 +165,10 @@ export function ProfileForm({
 
       <View className="gap-2">
         {submitError ? <Text className="text-sm text-destructive">{submitError}</Text> : null}
-        <Button onPress={handleSubmit} disabled={isSubmitting} className={cn(isSubmitting && 'opacity-50')}>
+        <Button
+          onPress={handleSubmit}
+          disabled={isSubmitting}
+          className={cn(isSubmitting && 'opacity-50')}>
           <Text>{isSubmitting ? 'Saving…' : submitLabel}</Text>
         </Button>
       </View>

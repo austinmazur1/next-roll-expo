@@ -33,7 +33,10 @@ export function ProfileLoadError({
         Check your connection and try again.
       </Text>
       <Text className="text-center font-mono text-xs text-muted-foreground">{message}</Text>
-      <Button onPress={onRetry} disabled={isRetrying} className={isRetrying ? 'opacity-50' : undefined}>
+      <Button
+        onPress={onRetry}
+        disabled={isRetrying}
+        className={isRetrying ? 'opacity-50' : undefined}>
         <Text>{isRetrying ? 'Trying…' : 'Try again'}</Text>
       </Button>
     </View>
