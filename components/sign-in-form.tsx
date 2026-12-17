@@ -9,13 +9,13 @@ import { cn } from '@/lib/utils';
 import { useSignIn } from '@clerk/expo';
 import { Link } from 'expo-router';
 import * as React from 'react';
-import { type TextInput, View } from 'react-native';
+import { type TextInputInstance, View } from 'react-native';
 
 export function SignInForm() {
   const { signIn, fetchStatus } = useSignIn();
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
-  const passwordInputRef = React.useRef<TextInput>(null);
+  const passwordInputRef = React.useRef<TextInputInstance>(null);
   const [error, setError] = React.useState<{ email?: string; password?: string }>({});
 
   async function onSubmit() {
