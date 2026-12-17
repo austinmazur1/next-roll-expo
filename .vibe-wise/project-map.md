@@ -42,7 +42,7 @@ Implemented in step 1 (branch `step-1-foundation`, 2026-12-17):
 - `lib/database.types.ts`: generated with `npx supabase gen types typescript --linked`.
 - `app/_layout.tsx`: QueryClientProvider inside ClerkProvider.
 - `app/index.tsx`: TEMPORARY Supabase connection check (replace in step 2).
-- Verified: anon read returns [] and anon insert is rejected by RLS. Device check with a signed-in user pending.
+- Verified: anon read returns [] and anon insert is rejected by RLS. Device check passed: signed-in user sees "connected, no profile yet" (2026-12-17).
 
 ## Main Flow
 App launch -> ClerkProvider loads session -> signed out? -> (auth) screens -> sign in -> index (home)
