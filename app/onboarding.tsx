@@ -7,6 +7,7 @@ import { useAuth, useUser } from '@clerk/expo';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as React from 'react';
 import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
  * Onboarding: the only screen a signed-in user without a profile row can reach.
@@ -16,6 +17,8 @@ export default function OnboardingScreen() {
   const { userId, signOut } = useAuth();
   const { user } = useUser();
   const queryClient = useQueryClient();
+  // Real status bar / home indicator heights, so content never sits under them.
+  const insets = useSafeAreaInsets();
 
   const createProfile = useMutation({
     mutationFn: async (values: ProfileFormValues) => {
@@ -31,7 +34,8 @@ export default function OnboardingScreen() {
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
-      contentContainerClassName="sm:flex-1 items-center justify-center p-4 py-8 sm:py-4 sm:p-6 mt-safe"
+      contentContainerClassName="sm:flex-1 items-center justify-center p-4 sm:p-6"
+      contentContainerStyle={{ paddingTop: insets.top + 32, paddingBottom: insets.bottom + 32 }}
       keyboardDismissMode="interactive">
       <View className="w-full max-w-sm gap-8">
         <View className="gap-2">
