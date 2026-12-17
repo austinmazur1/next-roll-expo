@@ -49,6 +49,7 @@ Implemented in step 2 (branch `step-2-onboarding`, 2026-12-17):
 - `components/gate-screens.tsx`: spinner and retry screens.
 - `components/profile-form.tsx`: reusable profile fields (name, belt buttons, stripes 0-4, optional date via @react-native-community/datetimepicker; hidden on web).
 - `app/onboarding.tsx`: inserts profile (no id), invalidates profile query, sign-out link.
+- `components/screen-scroll-view.tsx`: shared form-screen ScrollView padded by real safe-area insets (NativeWind `*-safe` classes did not apply in this setup); used by auth screens and onboarding. Home header offset by `insets.top`.
 - Verified: anon read returns [] and anon insert is rejected by RLS. Device check passed: signed-in user sees "connected, no profile yet" (2026-12-17).
 
 ## Main Flow
