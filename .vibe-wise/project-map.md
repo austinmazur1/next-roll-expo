@@ -14,6 +14,20 @@ Confirmed by learner (2026-12-17, planning restart):
 - Platforms: iOS and Android first; web kept working but not a priority.
 Future ideas (learner, not v1): view past focus items, comments on focus items, spawn follow-ups from a focus item.
 
+## Agreed v1 plan (confirmed 2026-12-17, not yet implemented)
+- Data model (Supabase Postgres):
+  - profiles: id (Clerk user id, text PK), display_name, belt_color (enum), belt_stripes (int 0-4 CHECK), promotion_date (nullable).
+  - sessions: id, owner_id (default auth.jwt()->>'sub', FK profiles ON DELETE CASCADE), trained_on (date), duration_minutes, type (enum session_type), notes, created_at.
+  - follow_ups: id, owner_id (default + FK as above), session_id (nullable FK sessions ON DELETE SET NULL), body, completed_at (NULL = open), created_at.
+  - RLS: own-rows CRUD on all tables; follow_ups may only link to own session.
+  - log_session(...) Postgres function, SECURITY INVOKER, inserts session + focus items in one transaction.
+- Stack: Supabase native Clerk integration (accessToken = Clerk getToken); SQL migrations in supabase/migrations pushed to hosted project; generated TS types committed; TanStack Query.
+- Screens: tabs Home / History / Profile (header avatar removed); Log session full-screen modal; session detail pushed over tabs; onboarding gate when no profile row.
+- Account deletion: delete profiles row (cascades) then Clerk user.delete(); confirm modal warns all data is deleted. Needs Clerk "allow users to delete their accounts".
+- Build order: 1 Foundation, 2 Onboarding gate, 3 Log session, 4 Home, 5 History/detail, 6 Profile; each verified on device.
+- Roles: Claude writes most code; learner manages Clerk/Supabase dashboards and chooses parts to write.
+- Later: past focus items view, focus item comments, spawn follow-ups, discard-with-note, local Supabase (learning), Clerk webhook deletion (learning, better setup).
+
 ## Components
 Implemented (from template, verified):
 - `app/_layout.tsx`: root layout; wraps app in `ClerkProvider` (token cache via expo-secure-store), theme, `PortalHost`. Uses `Stack.Protected` guards: auth screens when signed out, `index` when signed in.
