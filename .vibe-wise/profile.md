@@ -20,7 +20,7 @@ Capability goal: Not specified
 ## Preferences
 Checkpoint frequency: Frequent
 Question style: Open-ended
-Implementation style: More hands-on (learner writes more of the code)
+Implementation style: For now Claude writes most code; learner manages Clerk and Supabase dashboards and will say which parts they want to write (updated 2026-12-17; onboarding answer was more hands-on)
 
 ## Strong Concepts
 No demonstrated understanding recorded yet.

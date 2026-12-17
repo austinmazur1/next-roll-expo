@@ -4,9 +4,15 @@
 Next Roll: BJJ practitioners log training sessions and keep a record of what to work on next session.
 
 ## Requirements
-- Log BJJ training sessions.
-- Record focus items for the next session.
-- Details (session fields, history views, etc.) not yet defined.
+Confirmed by learner (2026-12-17, planning restart):
+- v1 loop: log a session -> write focus items -> see open focus items before next session -> browse past sessions. Stats, streaks, sharing, coaches, gyms deferred.
+- Session fields: date, duration (minutes), type from fixed list (Gi, No-Gi, Open Mat, Drilling, Competition), optional notes.
+- Focus items have a status: open or done (with completion date); open items carry forward until marked done.
+- Home: open focus items, Log session action, quick-add focus item, quick view of last 2-3 sessions with a link to a full History tab.
+- Onboarding collects display name, belt color, stripes, optional promotion date.
+- v1 is online-only (saves require a connection; clear error + retry).
+- Platforms: iOS and Android first; web kept working but not a priority.
+Future ideas (learner, not v1): view past focus items, comments on focus items, spawn follow-ups from a focus item.
 
 ## Components
 Implemented (from template, verified):
