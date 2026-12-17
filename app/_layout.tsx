@@ -5,7 +5,9 @@ import { ClerkProvider, useAuth } from '@clerk/expo';
 import { tokenCache } from '@clerk/expo/token-cache';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import { PortalHost } from '@rn-primitives/portal';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { FullScreenSpinner, ProfileLoadError } from '@/components/gate-screens';
+import { useProfile } from '@/hooks/use-profile';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -52,6 +54,8 @@ SplashScreen.preventAutoHideAsync();
 
 function Routes() {
   const { isSignedIn, isLoaded } = useAuth();
+  const queryClient = useQueryClient();
+  const profile = useProfile();
 
   React.useEffect(() => {
     if (isLoaded) {
@@ -59,9 +63,35 @@ function Routes() {
     }
   }, [isLoaded]);
 
+  // Whenever nobody is signed in, drop all cached server data so the next
+  // person to sign in on this device never sees the previous user's data.
+  React.useEffect(() => {
+    if (isLoaded && !isSignedIn) {
+      queryClient.clear();
+    }
+  }, [isLoaded, isSignedIn, queryClient]);
+
   if (!isLoaded) {
     return null;
   }
+
+  // Signed in, but we don't know yet whether a profile exists.
+  if (isSignedIn && profile.isPending) {
+    return <FullScreenSpinner />;
+  }
+
+  // The check failed: "unknown" is not "no profile", so retry instead of onboarding.
+  if (isSignedIn && profile.isError) {
+    return (
+      <ProfileLoadError
+        message={profile.error.message}
+        onRetry={() => profile.refetch()}
+        isRetrying={profile.isFetching}
+      />
+    );
+  }
+
+  const hasProfile = !!profile.data;
 
   return (
     <Stack>
@@ -73,8 +103,13 @@ function Routes() {
         <Stack.Screen name="(auth)/forgot-password" options={DEFAULT_AUTH_SCREEN_OPTIONS} />
       </Stack.Protected>
 
-      {/* Screens only shown when the user IS signed in */}
-      <Stack.Protected guard={isSignedIn}>
+      {/* Signed in without a profile row: onboarding is the only screen */}
+      <Stack.Protected guard={!!isSignedIn && !hasProfile}>
+        <Stack.Screen name="onboarding" options={ONBOARDING_SCREEN_OPTIONS} />
+      </Stack.Protected>
+
+      {/* Signed in and onboarded */}
+      <Stack.Protected guard={!!isSignedIn && hasProfile}>
         <Stack.Screen name="index" />
       </Stack.Protected>
 
@@ -82,6 +117,11 @@ function Routes() {
     </Stack>
   );
 }
+
+const ONBOARDING_SCREEN_OPTIONS = {
+  headerShown: false,
+  title: 'Welcome',
+};
 
 const SIGN_IN_SCREEN_OPTIONS = {
   headerShown: false,

@@ -2,14 +2,13 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { UserMenu } from '@/components/user-menu';
-import { supabase } from '@/lib/supabase';
 import { useUser } from '@clerk/expo';
-import { useQuery } from '@tanstack/react-query';
 import { Link, Stack } from 'expo-router';
 import { MoonStarIcon, XIcon, SunIcon } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import { Image, type ImageStyle, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const LOGO = {
   light: require('@/assets/images/react-native-reusables-light.png'),
@@ -27,13 +26,22 @@ const LOGO_STYLE: ImageStyle = {
 };
 
 const SCREEN_OPTIONS = {
-  header: () => (
-    <View className="top-safe absolute left-0 right-0 flex-row justify-between px-4 py-2 web:mx-2">
+  header: () => <HomeHeader />,
+};
+
+function HomeHeader() {
+  // Floats over the screen, so it must start below the status bar / notch itself.
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      className="absolute left-0 right-0 flex-row justify-between px-4 py-2 web:mx-2"
+      style={{ top: insets.top }}>
       <ThemeToggle />
       <UserMenu />
     </View>
-  ),
-};
+  );
+}
 
 export default function Screen() {
   const { colorScheme } = useColorScheme();
@@ -60,7 +68,6 @@ export default function Screen() {
             Update the screens and components to match your design and logic.
           </Text>
         </View>
-        <SupabaseConnectionCheck />
         <View className="gap-2">
           <Link href="https://go.clerk.com/8e6CCee" asChild>
             <Button size="sm">
@@ -71,28 +78,6 @@ export default function Screen() {
       </View>
     </>
   );
-}
-
-/**
- * TEMPORARY (step 1): proves Clerk -> Supabase auth works end to end.
- * Loads the signed-in user's profile row through RLS. Before onboarding exists,
- * "connected, no profile yet" is the expected success result. Replaced in step 2.
- */
-function SupabaseConnectionCheck() {
-  const { data, error, isPending } = useQuery({
-    queryKey: ['profile'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('*').maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
-
-  let message = 'Supabase: checking…';
-  if (error) message = `Supabase error: ${error.message}`;
-  else if (!isPending) message = data ? `Supabase: connected, profile found (${data.display_name})` : 'Supabase: connected, no profile yet';
-
-  return <Text className="text-center font-mono text-xs text-muted-foreground">{message}</Text>;
 }
 
 const THEME_ICONS = {
