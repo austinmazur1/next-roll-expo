@@ -7,17 +7,22 @@ import { Platform, View } from 'react-native';
 
 /**
  * A 'YYYY-MM-DD' date with a native picker that stops at the user's local today.
+ * Pass `optional` to allow no date (null): it shows `placeholder` and a Clear button.
  * On web (no native picker) it just shows the value.
  */
 export function DateField({
   value,
   onChange,
+  optional = false,
+  placeholder = 'Set date',
 }: {
-  value: string;
-  onChange: (value: string) => void;
+  value: string | null;
+  onChange: (value: string | null) => void;
+  optional?: boolean;
+  placeholder?: string;
 }) {
   const [open, setOpen] = React.useState(false);
-  const label = value === todayDateOnly() ? 'Today' : formatDateOnly(value);
+  const label = !value ? placeholder : value === todayDateOnly() ? 'Today' : formatDateOnly(value);
 
   if (Platform.OS === 'web') {
     return <Text className="text-muted-foreground">{label}</Text>;
@@ -25,15 +30,28 @@ export function DateField({
 
   return (
     <View className="gap-1.5">
-      <Button variant="outline" size="sm" className="self-start" onPress={() => setOpen((v) => !v)}>
-        <Text>{label}</Text>
-      </Button>
+      <View className="flex-row items-center gap-2">
+        <Button variant="outline" size="sm" onPress={() => setOpen((v) => !v)}>
+          <Text>{label}</Text>
+        </Button>
+        {optional && value ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              onChange(null);
+              setOpen(false);
+            }}>
+            <Text>Clear</Text>
+          </Button>
+        ) : null}
+      </View>
       {open ? (
         <View>
           <DateTimePicker
             mode="date"
             display={Platform.OS === 'ios' ? 'inline' : 'default'}
-            value={parseDateOnly(value)}
+            value={value ? parseDateOnly(value) : new Date()}
             maximumDate={new Date()}
             onChange={(event, date) => {
               // Android shows a dialog that closes itself; iOS stays inline until "Done".
