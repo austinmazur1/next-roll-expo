@@ -4,6 +4,7 @@ import { useDeleteSession } from '@/hooks/use-session-mutations';
 import { useSession, type FollowUp } from '@/hooks/use-sessions';
 import { formatDateOnly, toDateOnly, todayDateOnly } from '@/lib/dates';
 import { formatDuration, sessionTypeLabel } from '@/lib/sessions';
+import { TypeDot } from '@/components/type-dot';
 import { cn } from '@/lib/utils';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Alert, Platform, ScrollView, View } from 'react-native';
@@ -88,7 +89,10 @@ export default function SessionDetailScreen() {
           paddingBottom: (Platform.OS === 'ios' ? 0 : insets.bottom) + 32,
         }}>
         <View className="gap-1">
-          <Text variant="h3">{sessionTypeLabel(type)}</Text>
+          <View className="flex-row items-center gap-2.5">
+            <TypeDot type={type} className="size-3" />
+            <Text variant="h3">{sessionTypeLabel(type)}</Text>
+          </View>
           <Text className="text-muted-foreground">
             {formatDateOnly(trained_on)} · {formatDuration(duration_minutes)}
           </Text>

@@ -12,5 +12,7 @@ type UserId = string | null | undefined;
 export const queryKeys = {
   profile: (userId: UserId) => ['profile', userId] as const,
   sessions: (userId: UserId) => ['sessions', userId] as const,
+  // Under `sessions`, so logging, editing or deleting a session refreshes the stats too.
+  trainingStats: (userId: UserId) => ['sessions', userId, 'stats'] as const,
   followUps: (userId: UserId) => ['follow-ups', userId] as const,
 };

@@ -11,6 +11,18 @@ export const SESSION_TYPES: { value: SessionType; label: string }[] = [
   { value: 'competition', label: 'Competition' },
 ];
 
+/**
+ * One color per session type, for the dots in lists. A dot always sits next to the
+ * type's label, so color is never the only way to tell types apart.
+ */
+export const SESSION_TYPE_COLORS: Record<SessionType, string> = {
+  gi: '#3B82F6', // blue
+  no_gi: '#D946EF', // fuchsia
+  open_mat: '#EAB308', // amber
+  drilling: '#94A3B8', // slate
+  competition: '#EF4444', // red
+};
+
 export function sessionTypeLabel(type: SessionType) {
   return SESSION_TYPES.find((t) => t.value === type)?.label ?? type;
 }

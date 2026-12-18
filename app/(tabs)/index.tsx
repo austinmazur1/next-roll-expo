@@ -1,6 +1,12 @@
+import { BeltBar } from '@/components/belt-bar';
 import { FocusItemRow } from '@/components/focus-item-row';
 import { SessionRow } from '@/components/session-row';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { useTrainingStats, type TrainingStats } from '@/hooks/use-training-stats';
+import { formatTodayLong } from '@/lib/dates';
+import { formatDuration } from '@/lib/sessions';
+import { PlusIcon } from 'lucide-react-native';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import {
@@ -24,11 +30,12 @@ export default function HomeScreen() {
   const { data: profile } = useProfile();
   const followUps = useOpenFollowUps();
   const sessions = useRecentSessions();
+  const stats = useTrainingStats();
   const [refreshing, setRefreshing] = React.useState(false);
 
   async function onRefresh() {
     setRefreshing(true);
-    await Promise.all([followUps.refetch(), sessions.refetch()]);
+    await Promise.all([followUps.refetch(), sessions.refetch(), stats.refetch()]);
     setRefreshing(false);
   }
 
@@ -40,12 +47,34 @@ export default function HomeScreen() {
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
       <View className="gap-1">
-        <Text variant="h3">{profile ? `Hey, ${profile.display_name}` : 'Next Roll'}</Text>
-        <Text className="text-muted-foreground">What are you working on next roll?</Text>
+        <Text className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">
+          {formatTodayLong()}
+        </Text>
+        <Text variant="h3" className="text-3xl">
+          {profile ? `Ready to roll, ${profile.display_name}` : 'Ready to roll'}
+        </Text>
+      </View>
+
+      {profile ? (
+        <View className="gap-2">
+          <BeltBar belt={profile.belt_color} stripes={profile.belt_stripes} />
+          <BeltProgress stats={stats.data} />
+        </View>
+      ) : null}
+
+      <View className="flex-row gap-2">
+        <StatTile value={stats.data?.sessionsThisWeek} label="This week" />
+        <StatTile value={stats.data ? `${stats.data.streakWeeks} wk` : undefined} label="Streak" />
+        <StatTile
+          value={stats.data ? formatDuration(stats.data.minutesThisMonth) : undefined}
+          label="Mat time"
+          hint="this month"
+        />
       </View>
 
       <Link href="/log-session" asChild>
         <Button size="lg">
+          <Icon as={PlusIcon} className="size-5 text-primary-foreground" />
           <Text>Log session</Text>
         </Button>
       </Link>
@@ -54,6 +83,65 @@ export default function HomeScreen() {
       <RecentSessionsSection query={sessions} />
     </ScrollView>
   );
+}
+
+// ─── Progress: belt line and stat tiles ──────────────────────────────────────
+
+/** The line under the belt: progress since the last promotion. */
+function BeltProgress({ stats }: { stats: TrainingStats | undefined }) {
+  if (!stats) {
+    return <Text className="text-sm text-muted-foreground"> </Text>;
+  }
+
+  if (stats.sessionsSincePromotion === null) {
+    return (
+      <View className="gap-0.5">
+        <Text className="text-sm text-muted-foreground">
+          {plural(stats.totalSessions, 'session')} logged
+        </Text>
+        <Link href="/edit-profile" asChild>
+          <Text className="text-xs text-muted-foreground underline">
+            Add your promotion date in Profile
+          </Text>
+        </Link>
+      </View>
+    );
+  }
+
+  return (
+    <Text className="text-sm text-muted-foreground">
+      {plural(stats.sessionsSincePromotion, 'session')} since your last promotion
+    </Text>
+  );
+}
+
+/** One number on Home. Shows a dash while loading or if the stats couldn't load. */
+function StatTile({
+  value,
+  label,
+  hint,
+}: {
+  value: string | number | undefined;
+  label: string;
+  hint?: string;
+}) {
+  return (
+    <View
+      className="flex-1 gap-0.5 rounded-xl border border-border bg-card p-3"
+      accessible
+      accessibilityLabel={`${label}${hint ? ` ${hint}` : ''}: ${value ?? 'loading'}`}>
+      <Text className="text-xl font-heading" numberOfLines={1} adjustsFontSizeToFit>
+        {value ?? '–'}
+      </Text>
+      <Text className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function plural(count: number, word: string) {
+  return `${count} ${count === 1 ? word : `${word}s`}`;
 }
 
 // ─── Next roll: open focus items ─────────────────────────────────────────────

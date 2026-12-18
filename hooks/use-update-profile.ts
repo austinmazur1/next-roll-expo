@@ -20,6 +20,11 @@ export function useUpdateProfile() {
       // 0 rows (RLS hid it, or it's gone) returns no error: treat it as a failure.
       if (data.length !== 1) throw new Error('Profile not found');
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) }),
+        // The promotion date changes "sessions since promotion".
+        queryClient.invalidateQueries({ queryKey: queryKeys.trainingStats(userId) }),
+      ]),
   });
 }

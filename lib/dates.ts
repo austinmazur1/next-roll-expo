@@ -31,3 +31,12 @@ export function formatDateOnly(value: string) {
     day: 'numeric',
   });
 }
+
+/** Today as e.g. "Thursday, Dec 18" in the device's locale. */
+export function formatTodayLong() {
+  return new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  });
+}

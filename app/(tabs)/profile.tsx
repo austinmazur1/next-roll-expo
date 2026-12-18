@@ -1,3 +1,4 @@
+import { BeltBar } from '@/components/belt-bar';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -27,14 +28,15 @@ export default function ProfileScreen() {
       </View>
 
       {profile ? (
-        <View className="gap-4 rounded-md border border-border p-4">
-          <Text className="text-lg font-medium">{profile.display_name}</Text>
-          <Detail
-            label="Belt"
-            value={`${beltLabel(profile.belt_color)} · ${profile.belt_stripes} ${
-              profile.belt_stripes === 1 ? 'stripe' : 'stripes'
-            }`}
-          />
+        <View className="gap-4 rounded-xl border border-border bg-card p-4">
+          <Text className="text-2xl font-heading">{profile.display_name}</Text>
+          <View className="gap-2">
+            <BeltBar belt={profile.belt_color} stripes={profile.belt_stripes} />
+            <Text className="text-sm text-muted-foreground">
+              {beltLabel(profile.belt_color)} belt · {profile.belt_stripes}{' '}
+              {profile.belt_stripes === 1 ? 'stripe' : 'stripes'}
+            </Text>
+          </View>
           <Detail
             label="Last promotion"
             value={profile.promotion_date ? formatDateOnly(profile.promotion_date) : 'Not set'}

@@ -27,7 +27,7 @@ export function FocusItemRow({
   const done = !!item.completed_at;
 
   return (
-    <View className="flex-row items-center gap-3 overflow-hidden rounded-md border border-border px-3 py-3">
+    <View className="flex-row items-center gap-3 overflow-hidden rounded-xl border border-border bg-card px-4 py-3.5">
       <Checkbox
         checked={done}
         onCheckedChange={(checked) => onToggle(checked)}
