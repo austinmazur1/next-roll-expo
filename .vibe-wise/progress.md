@@ -44,6 +44,7 @@
 - Introduced (Claude explained): public Supabase key; Row Level Security; Clerk JWT passed to Supabase, user id via auth.jwt()->>'sub'.
 - Demonstrated: chose Clerk id as profile primary key; stated own-rows-only CRUD as access rule.
 - Needs reinforcement: distinction between JWT (session token) and user id claim; cross-owner foreign key references under RLS.
+- Concept introduced (stage 1): React Native picks font weight by font file, not fontWeight.
 - Needs reinforcement: the app's data access depends on a live Clerk session token; once the session/user is gone, client-side cleanup is impossible (step 6).
 
 ## Tooling and upgrades
@@ -52,4 +53,4 @@
 - Implemented (Claude, on branch `worktree-expo-sdk-58`): SDK 58 package alignment, @clerk/expo 3 -> 4 (only breaking changes: Expo 54+ minimum, native Google sign-in moved; app uses useSSO so unaffected), RN 0.88 ref types (`TextInputInstance`), `router.back` wrapped, TS 6 fixes (`baseUrl` removed, `css.d.ts`).
 - Introduced (Claude explained): an Expo SDK pins a compatible set of package versions; upgrades move them together.
 
-- UI overhaul (2026-12-18, before v1.1): learner wants Strava-like, not playful; dark-first; brand feeling = after logging, the user feels they cemented what they learned, motivated, progressing on their BJJ journey. Staged: theme+type, then Home+belt, then History/detail, then motion. App icon + splash later (none exist). Accent undecided (blue felt played out): preview canvas with Volt / Ember / Jade at https://claude.ai/artifact/21s2pH7RUGieXMjzRaaSt5. Awaiting pick.
+- UI overhaul (2026-12-18, before v1.1): learner wants Strava-like, not playful; dark-first; brand feeling = after logging, the user feels they cemented what they learned, motivated, progressing on their BJJ journey. Staged: theme+type, then Home+belt, then History/detail, then motion. App icon + splash later (none exist). Accent undecided (blue felt played out): preview canvas with Volt / Ember / Jade at https://claude.ai/artifact/21s2pH7RUGieXMjzRaaSt5. Learner picked Jade color (#34D3A0) and kept the belt bar; typeface assumed Space Grotesk headings + Inter (Jade pairing). Stage 1 (theme+type) implemented on branch ui-stage-1-theme: Jade palette (light uses deeper jade 161 80% 26% for contrast), fonts via expo-font with weight classes mapped to font files (corePlugins.fontWeight off), dark by default with remembered toggle (AsyncStorage), Button/Input/Checkbox restyled. Device check pending. Stat tiles + type colors to decide in stage 2.
