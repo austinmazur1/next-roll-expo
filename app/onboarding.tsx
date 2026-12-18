@@ -1,4 +1,5 @@
-import { ProfileForm, type ProfileFormValues } from '@/components/profile-form';
+import { ProfileForm } from '@/components/profile-form';
+import type { ProfileFormValues } from '@/lib/profile-schema';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { queryKeys } from '@/lib/query-keys';

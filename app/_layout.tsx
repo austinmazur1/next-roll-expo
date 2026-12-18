@@ -114,6 +114,8 @@ function Routes() {
         <Stack.Screen name="log-session" options={LOG_SESSION_SCREEN_OPTIONS} />
         <Stack.Screen name="session/[id]/index" options={SESSION_DETAIL_SCREEN_OPTIONS} />
         <Stack.Screen name="session/[id]/edit" options={EDIT_SESSION_SCREEN_OPTIONS} />
+        <Stack.Screen name="edit-profile" options={EDIT_PROFILE_SCREEN_OPTIONS} />
+        <Stack.Screen name="delete-account" options={DELETE_ACCOUNT_SCREEN_OPTIONS} />
       </Stack.Protected>
 
       {/* Screens outside the guards are accessible to everyone (e.g. not found) */}
@@ -131,6 +133,20 @@ const SESSION_DETAIL_SCREEN_OPTIONS = {
   title: '',
   headerBackTitle: 'Back',
 };
+
+const EDIT_PROFILE_SCREEN_OPTIONS = {
+  presentation: 'fullScreenModal',
+  headerShown: false,
+  title: 'Edit profile',
+} as const;
+
+const DELETE_ACCOUNT_SCREEN_OPTIONS = {
+  presentation: 'fullScreenModal',
+  headerShown: false,
+  title: 'Delete account',
+  // No swipe-to-dismiss while a deletion might be in progress.
+  gestureEnabled: false,
+} as const;
 
 const EDIT_SESSION_SCREEN_OPTIONS = {
   presentation: 'fullScreenModal',
