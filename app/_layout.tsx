@@ -112,6 +112,7 @@ function Routes() {
       <Stack.Protected guard={!!isSignedIn && hasProfile}>
         <Stack.Screen name="(tabs)" options={TABS_SCREEN_OPTIONS} />
         <Stack.Screen name="log-session" options={LOG_SESSION_SCREEN_OPTIONS} />
+        <Stack.Screen name="session/[id]" options={SESSION_DETAIL_SCREEN_OPTIONS} />
       </Stack.Protected>
 
       {/* Screens outside the guards are accessible to everyone (e.g. not found) */}
@@ -121,6 +122,13 @@ function Routes() {
 
 const TABS_SCREEN_OPTIONS = {
   headerShown: false,
+  title: 'Home',
+};
+
+// The detail screen sets its own title (the session's date) once loaded.
+const SESSION_DETAIL_SCREEN_OPTIONS = {
+  title: '',
+  headerBackTitle: 'Back',
 };
 
 const LOG_SESSION_SCREEN_OPTIONS = {
