@@ -168,6 +168,16 @@ export type Database = {
         }
         Returns: string
       }
+      training_stats: {
+        Args: { p_today: string }
+        Returns: {
+          minutes_this_month: number
+          sessions_since_promotion: number
+          sessions_this_week: number
+          streak_weeks: number
+          total_sessions: number
+        }[]
+      }
       update_session: {
         Args: {
           p_duration_minutes: number

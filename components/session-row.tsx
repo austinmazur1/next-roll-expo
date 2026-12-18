@@ -1,3 +1,4 @@
+import { TypeDot } from '@/components/type-dot';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import type { SessionSummary } from '@/hooks/use-sessions';
@@ -16,9 +17,10 @@ export function SessionRow({ session }: { session: SessionSummary }) {
     <Pressable
       onPress={() => router.push({ pathname: '/session/[id]', params: { id: session.id } })}
       accessibilityRole="button"
-      className="flex-row items-center gap-3 rounded-md border border-border px-3 py-3 active:bg-accent">
+      className="flex-row items-center gap-3 rounded-xl border border-border bg-card px-4 py-3.5 active:bg-accent">
+      <TypeDot type={session.type} />
       <View className="flex-1 gap-0.5">
-        <Text className="font-medium">{sessionTypeLabel(session.type)}</Text>
+        <Text className="font-semibold">{sessionTypeLabel(session.type)}</Text>
         <Text className="text-sm text-muted-foreground">
           {date} · {formatDuration(session.duration_minutes)}
         </Text>
