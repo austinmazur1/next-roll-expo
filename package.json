@@ -13,6 +13,7 @@
     "@clerk/expo": "^4.18.10",
     "@react-native-community/datetimepicker": "9.2.1",
     "@rn-primitives/avatar": "^1.5.2",
+    "@rn-primitives/checkbox": "^1.5.2",
     "@rn-primitives/label": "^1.5.2",
     "@rn-primitives/popover": "^1.5.2",
     "@rn-primitives/portal": "~1.4.0",

@@ -110,7 +110,7 @@ function Routes() {
 
       {/* Signed in and onboarded */}
       <Stack.Protected guard={!!isSignedIn && hasProfile}>
-        <Stack.Screen name="index" />
+        <Stack.Screen name="(tabs)" options={TABS_SCREEN_OPTIONS} />
         <Stack.Screen name="log-session" options={LOG_SESSION_SCREEN_OPTIONS} />
       </Stack.Protected>
 
@@ -118,6 +118,10 @@ function Routes() {
     </Stack>
   );
 }
+
+const TABS_SCREEN_OPTIONS = {
+  headerShown: false,
+};
 
 const LOG_SESSION_SCREEN_OPTIONS = {
   presentation: 'fullScreenModal',

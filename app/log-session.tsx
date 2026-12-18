@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
-import type { Enums } from '@/lib/database.types';
+import { SESSION_TYPES, type SessionType } from '@/lib/sessions';
 import { formatDateOnly, parseDateOnly, toDateOnly, todayDateOnly } from '@/lib/dates';
 import { queryKeys } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
@@ -17,8 +17,6 @@ import { XIcon } from 'lucide-react-native';
 import * as React from 'react';
 import { Platform, View } from 'react-native';
 
-type SessionType = Enums<'session_type'>;
-
 // These limits mirror the database CHECK constraints, so the user sees a friendly
 // message here instead of a raw database error.
 const DURATION_MIN = 30;
@@ -27,14 +25,6 @@ const NOTES_MAX = 300;
 const FOCUS_ITEM_MAX = 200;
 
 const DURATION_PRESETS = [60, 90, 120];
-
-const SESSION_TYPES: { value: SessionType; label: string }[] = [
-  { value: 'gi', label: 'Gi' },
-  { value: 'no_gi', label: 'No-Gi' },
-  { value: 'open_mat', label: 'Open Mat' },
-  { value: 'drilling', label: 'Drilling' },
-  { value: 'competition', label: 'Competition' },
-];
 
 type FieldErrors = { duration?: string; type?: string; focusItem?: string };
 

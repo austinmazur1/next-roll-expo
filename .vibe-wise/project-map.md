@@ -53,6 +53,13 @@ Implemented in step 3 (branch `step-3-log-session`, 2026-12-17):
 - Migration `create_sessions_and_follow_ups` (pushed): session_type enum; sessions (duration 30-360, notes <= 300, trained_on <= current_date + 1); follow_ups (body 1-200, session_id ON DELETE SET NULL, created_at clock_timestamp()); RLS own rows + follow_ups may only link own session; indexes; `log_session(p_trained_on, p_duration_minutes, p_type, p_notes, p_focus_items)` SECURITY INVOKER, one transaction, returns session id; execute granted to authenticated only.
 - `app/log-session.tsx`: full-screen modal form; calls rpc, invalidates sessions + follow-ups keys, closes. TEMPORARY "Log session" button on Home.
 - `lib/query-keys.ts` (profile/sessions/followUps keys scoped by user id); `lib/dates.ts` (local date helpers).
+Implemented in step 4 (branch `step-4-home`, 2026-12-18):
+- `app/(tabs)/_layout.tsx`: bottom tabs Home / History / Profile. Root stack routes signed-in + onboarded users to `(tabs)` and `log-session`.
+- `app/(tabs)/index.tsx`: Home: greeting, Log session, Next roll (open focus items oldest first, checkbox, quick add), Recent sessions (last 3, See all -> History), pull to refresh.
+- `hooks/use-follow-ups.ts`: useOpenFollowUps, useSetFollowUpCompleted (optimistic, rollback on error, treats 0-row update as failure), useRemoveCompletedAfterDelay (5s), useQuickAddFollowUp.
+- `hooks/use-sessions.ts`: useRecentSessions (embedded follow_ups(count)).
+- `components/focus-item-row.tsx`, `components/session-row.tsx`, `components/theme-toggle.tsx`, `components/ui/checkbox.tsx`, `lib/sessions.ts` (type labels, duration format).
+- `app/(tabs)/history.tsx` placeholder (step 5); `app/(tabs)/profile.tsx` placeholder with Sign out + theme toggle (step 6). Template `app/index.tsx` and `components/user-menu.tsx` removed.
 - `components/screen-scroll-view.tsx`: shared form-screen ScrollView padded by real safe-area insets (NativeWind `*-safe` classes did not apply in this setup); used by auth screens and onboarding. Home header offset by `insets.top`.
 - Verified: anon read returns [] and anon insert is rejected by RLS. Device check passed: signed-in user sees "connected, no profile yet" (2026-12-17).
 
