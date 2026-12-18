@@ -51,3 +51,5 @@
 - Learner did not state a verification plan; Claude ran tsc, expo-doctor, web export and listed device flows to test.
 - Implemented (Claude, on branch `worktree-expo-sdk-58`): SDK 58 package alignment, @clerk/expo 3 -> 4 (only breaking changes: Expo 54+ minimum, native Google sign-in moved; app uses useSSO so unaffected), RN 0.88 ref types (`TextInputInstance`), `router.back` wrapped, TS 6 fixes (`baseUrl` removed, `css.d.ts`).
 - Introduced (Claude explained): an Expo SDK pins a compatible set of package versions; upgrades move them together.
+
+- UI overhaul (2026-12-18, before v1.1): learner wants Strava-like, not playful; dark-first; brand feeling = after logging, the user feels they cemented what they learned, motivated, progressing on their BJJ journey. Staged: theme+type, then Home+belt, then History/detail, then motion. App icon + splash later (none exist). Accent undecided (blue felt played out): preview canvas with Volt / Ember / Jade at https://claude.ai/artifact/21s2pH7RUGieXMjzRaaSt5. Awaiting pick.
