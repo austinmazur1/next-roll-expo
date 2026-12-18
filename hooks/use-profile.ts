@@ -1,18 +1,10 @@
 import type { Tables } from '@/lib/database.types';
+import { queryKeys } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@clerk/expo';
 import { useQuery } from '@tanstack/react-query';
 
 export type Profile = Tables<'profiles'>;
-
-/**
- * Cache key for a user's profile. It includes the Clerk user id so that if a
- * different person signs in on the same device, they never see the previous
- * user's cached profile.
- */
-export function profileQueryKey(userId: string | null | undefined) {
-  return ['profile', userId] as const;
-}
 
 /**
  * The signed-in user's profile row, or `null` if they haven't onboarded yet.
@@ -30,7 +22,7 @@ export function useProfile() {
   const { userId, isSignedIn } = useAuth();
 
   return useQuery({
-    queryKey: profileQueryKey(userId),
+    queryKey: queryKeys.profile(userId),
     queryFn: async (): Promise<Profile | null> => {
       const { data, error } = await supabase.from('profiles').select('*').maybeSingle();
       if (error) throw error;

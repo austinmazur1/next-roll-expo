@@ -39,6 +39,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      follow_ups: {
+        Row: {
+          body: string
+          completed_at: string | null
+          created_at: string
+          id: string
+          owner_id: string
+          session_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          owner_id?: string
+          session_id?: string | null
+        }
+        Update: {
+          body?: string
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          owner_id?: string
+          session_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_ups_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           belt_color: Database["public"]["Enums"]["belt_color"]
@@ -67,15 +110,64 @@ export type Database = {
         }
         Relationships: []
       }
+      sessions: {
+        Row: {
+          created_at: string
+          duration_minutes: number
+          id: string
+          notes: string | null
+          owner_id: string
+          trained_on: string
+          type: Database["public"]["Enums"]["session_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          duration_minutes: number
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          trained_on: string
+          type: Database["public"]["Enums"]["session_type"]
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          notes?: string | null
+          owner_id?: string
+          trained_on?: string
+          type?: Database["public"]["Enums"]["session_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      log_session: {
+        Args: {
+          p_duration_minutes: number
+          p_focus_items?: string[]
+          p_notes?: string
+          p_trained_on: string
+          p_type: Database["public"]["Enums"]["session_type"]
+        }
+        Returns: string
+      }
     }
     Enums: {
       belt_color: "white" | "blue" | "purple" | "brown" | "black"
+      session_type: "gi" | "no_gi" | "open_mat" | "drilling" | "competition"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -207,6 +299,7 @@ export const Constants = {
   public: {
     Enums: {
       belt_color: ["white", "blue", "purple", "brown", "black"],
+      session_type: ["gi", "no_gi", "open_mat", "drilling", "competition"],
     },
   },
 } as const

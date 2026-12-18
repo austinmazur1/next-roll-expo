@@ -1,7 +1,7 @@
 import { ProfileForm, type ProfileFormValues } from '@/components/profile-form';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { profileQueryKey } from '@/hooks/use-profile';
+import { queryKeys } from '@/lib/query-keys';
 import { supabase } from '@/lib/supabase';
 import { useAuth, useUser } from '@clerk/expo';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -26,7 +26,7 @@ export default function OnboardingScreen() {
     },
     // Refetch the profile the guard is reading. Returning the promise keeps the
     // button in its "Saving…" state until the guard has the new row.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: profileQueryKey(userId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) }),
   });
 
   return (
