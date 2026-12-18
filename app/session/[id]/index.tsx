@@ -79,8 +79,14 @@ export default function SessionDetailScreen() {
       <Stack.Screen options={{ title: dateLabel }} />
       <ScrollView
         className="flex-1 bg-background"
+        // iOS: the native header is translucent and overlaps scroll content, so let
+        // iOS inset the content below it (and above the home indicator).
+        contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="gap-8 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+        // iOS already adds the bottom inset (above); Android needs it added here.
+        contentContainerStyle={{
+          paddingBottom: (Platform.OS === 'ios' ? 0 : insets.bottom) + 32,
+        }}>
         <View className="gap-1">
           <Text variant="h3">{sessionTypeLabel(type)}</Text>
           <Text className="text-muted-foreground">
