@@ -1,4 +1,20 @@
 const { hairlineWidth } = require('nativewind/theme');
+const plugin = require('tailwindcss/plugin');
+
+// React Native picks a weight by font FILE, not fontWeight (see lib/fonts.ts).
+// So the weight classes switch Inter files, and font-heading is Space Grotesk.
+// Declared after the weights so a heading's font wins if both are present.
+const fontClasses = plugin(({ addUtilities }) => {
+  addUtilities({
+    '.font-thin, .font-extralight, .font-light, .font-normal': { fontFamily: 'Inter_400Regular' },
+    '.font-medium': { fontFamily: 'Inter_500Medium' },
+    '.font-semibold': { fontFamily: 'Inter_600SemiBold' },
+    '.font-bold, .font-extrabold, .font-black': { fontFamily: 'Inter_700Bold' },
+  });
+  addUtilities({
+    '.font-heading': { fontFamily: 'SpaceGrotesk_700Bold' },
+  });
+});
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -43,6 +59,7 @@ module.exports = {
         },
       },
       borderRadius: {
+        xl: 'calc(var(--radius) + 4px)',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
@@ -66,8 +83,13 @@ module.exports = {
       },
     },
   },
+  // Replaced by fontClasses above: a fontWeight on a custom font makes
+  // Android fall back to a system font or fake the weight.
+  corePlugins: {
+    fontWeight: false,
+  },
   future: {
     hoverOnlyWhenSupported: true,
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [require('tailwindcss-animate'), fontClasses],
 };

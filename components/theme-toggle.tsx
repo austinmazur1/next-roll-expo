@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { useToggleColorScheme } from '@/lib/color-scheme';
 import { MoonStarIcon, SunIcon } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
 
 const THEME_ICONS = {
   light: SunIcon,
@@ -9,16 +9,16 @@ const THEME_ICONS = {
 };
 
 export function ThemeToggle() {
-  const { colorScheme, toggleColorScheme } = useColorScheme();
+  const { colorScheme, toggle } = useToggleColorScheme();
 
   return (
     <Button
-      onPress={toggleColorScheme}
+      onPress={toggle}
       size="icon"
       variant="ghost"
       className="rounded-full"
       accessibilityLabel="Toggle light and dark mode">
-      <Icon as={THEME_ICONS[colorScheme ?? 'light']} className="size-6" />
+      <Icon as={THEME_ICONS[colorScheme]} className="size-6" />
     </Button>
   );
 }

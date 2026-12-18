@@ -7,6 +7,8 @@ import { ThemeProvider } from 'expo-router/react-navigation';
 import { PortalHost } from '@rn-primitives/portal';
 import { FullScreenSpinner, ProfileLoadError } from '@/components/gate-screens';
 import { useProfile } from '@/hooks/use-profile';
+import { useRestoreColorScheme } from '@/lib/color-scheme';
+import { useAppFonts } from '@/lib/fonts';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -26,6 +28,14 @@ export {
 
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
+  // Keep the splash screen up until the fonts and the saved light/dark choice
+  // are ready, so the first frame is already in the right font and theme.
+  const fontsReady = useAppFonts();
+  const schemeReady = useRestoreColorScheme();
+
+  if (!fontsReady || !schemeReady) {
+    return null;
+  }
 
   return (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>

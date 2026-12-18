@@ -6,6 +6,8 @@ import { Platform } from 'react-native';
 
 const DEFAULT_HIT_SLOP = 24;
 
+// Round, jade-filled when checked (the focus-item tick).
+
 function Checkbox({
   className,
   checkedClassName,
@@ -13,17 +15,16 @@ function Checkbox({
   iconClassName,
   ...props
 }: React.ComponentProps<typeof CheckboxPrimitive.Root> & {
-    checkedClassName?: string;
-    indicatorClassName?: string;
-    iconClassName?: string;
-  }) {
+  checkedClassName?: string;
+  indicatorClassName?: string;
+  iconClassName?: string;
+}) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        'border-input dark:bg-input/30 size-4 shrink-0 rounded-[4px] border shadow-sm shadow-black/5',
+        'size-6 shrink-0 overflow-hidden rounded-full border-2 border-muted-foreground',
         Platform.select({
-          web: 'focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive peer cursor-default outline-none transition-shadow focus-visible:ring-[3px] disabled:cursor-not-allowed',
-          native: 'overflow-hidden',
+          web: 'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive peer cursor-default outline-none transition-shadow focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed',
         }),
         props.checked && cn('border-primary', checkedClassName),
         props.disabled && 'opacity-50',
@@ -32,10 +33,10 @@ function Checkbox({
       hitSlop={DEFAULT_HIT_SLOP}
       {...props}>
       <CheckboxPrimitive.Indicator
-        className={cn('bg-primary h-full w-full items-center justify-center', indicatorClassName)}>
+        className={cn('h-full w-full items-center justify-center bg-primary', indicatorClassName)}>
         <Icon
           as={Check}
-          size={12}
+          size={14}
           strokeWidth={Platform.OS === 'web' ? 2.5 : 3.5}
           className={cn('text-primary-foreground', iconClassName)}
         />
