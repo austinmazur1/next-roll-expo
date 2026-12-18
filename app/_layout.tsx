@@ -112,7 +112,8 @@ function Routes() {
       <Stack.Protected guard={!!isSignedIn && hasProfile}>
         <Stack.Screen name="(tabs)" options={TABS_SCREEN_OPTIONS} />
         <Stack.Screen name="log-session" options={LOG_SESSION_SCREEN_OPTIONS} />
-        <Stack.Screen name="session/[id]" options={SESSION_DETAIL_SCREEN_OPTIONS} />
+        <Stack.Screen name="session/[id]/index" options={SESSION_DETAIL_SCREEN_OPTIONS} />
+        <Stack.Screen name="session/[id]/edit" options={EDIT_SESSION_SCREEN_OPTIONS} />
       </Stack.Protected>
 
       {/* Screens outside the guards are accessible to everyone (e.g. not found) */}
@@ -130,6 +131,12 @@ const SESSION_DETAIL_SCREEN_OPTIONS = {
   title: '',
   headerBackTitle: 'Back',
 };
+
+const EDIT_SESSION_SCREEN_OPTIONS = {
+  presentation: 'fullScreenModal',
+  headerShown: false,
+  title: 'Edit session',
+} as const;
 
 const LOG_SESSION_SCREEN_OPTIONS = {
   presentation: 'fullScreenModal',
