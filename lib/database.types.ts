@@ -154,6 +154,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      delete_session: {
+        Args: { p_delete_focus_items?: boolean; p_session_id: string }
+        Returns: undefined
+      }
       log_session: {
         Args: {
           p_duration_minutes: number
@@ -163,6 +167,17 @@ export type Database = {
           p_type: Database["public"]["Enums"]["session_type"]
         }
         Returns: string
+      }
+      update_session: {
+        Args: {
+          p_duration_minutes: number
+          p_focus_items?: Json
+          p_notes?: string
+          p_session_id: string
+          p_trained_on: string
+          p_type: Database["public"]["Enums"]["session_type"]
+        }
+        Returns: undefined
       }
     }
     Enums: {

@@ -1,21 +1,47 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { useDeleteSession } from '@/hooks/use-session-mutations';
 import { useSession, type FollowUp } from '@/hooks/use-sessions';
 import { formatDateOnly, toDateOnly, todayDateOnly } from '@/lib/dates';
 import { formatDuration, sessionTypeLabel } from '@/lib/sessions';
 import { cn } from '@/lib/utils';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
- * Read-only view of one session and its focus items (open and done).
- * Edit and Delete are added in step 5b.
+ * One session and its focus items (open and done), with Edit and Delete.
+ * Focus items are changed (and done ones restored) only through Edit.
  */
 export default function SessionDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const session = useSession(id);
+  const deleteSession = useDeleteSession(id);
+
+  function onDelete(deleteFocusItems: boolean) {
+    deleteSession.mutate({ deleteFocusItems }, { onSuccess: () => router.back() });
+  }
+
+  function confirmDelete() {
+    const message = 'This can’t be undone.';
+    if (Platform.OS === 'web') {
+      // The browser's confirm box has only OK/Cancel: web deletes just the session.
+      if (window.confirm(`Delete this session? ${message} Its focus items will be kept.`)) {
+        onDelete(false);
+      }
+      return;
+    }
+    Alert.alert('Delete this session?', message, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete session only', onPress: () => onDelete(false) },
+      {
+        text: 'Delete session and focus items',
+        style: 'destructive',
+        onPress: () => onDelete(true),
+      },
+    ]);
+  }
 
   if (session.isPending) {
     return (
@@ -53,8 +79,14 @@ export default function SessionDetailScreen() {
       <Stack.Screen options={{ title: dateLabel }} />
       <ScrollView
         className="flex-1 bg-background"
+        // iOS: the native header is translucent and overlaps scroll content, so let
+        // iOS inset the content below it (and above the home indicator).
+        contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="gap-8 px-4 pt-4"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+        // iOS already adds the bottom inset (above); Android needs it added here.
+        contentContainerStyle={{
+          paddingBottom: (Platform.OS === 'ios' ? 0 : insets.bottom) + 32,
+        }}>
         <View className="gap-1">
           <Text variant="h3">{sessionTypeLabel(type)}</Text>
           <Text className="text-muted-foreground">
@@ -76,6 +108,29 @@ export default function SessionDetailScreen() {
           ) : (
             focusItems.map((item) => <ReadOnlyFocusItem key={item.id} item={item} />)
           )}
+        </View>
+
+        <View className="gap-2">
+          {deleteSession.isError ? (
+            <Text className="text-sm text-destructive">
+              Couldn’t delete this session. Try again.
+            </Text>
+          ) : null}
+          <Button
+            onPress={() =>
+              router.push({ pathname: '/session/[id]/edit', params: { id: session.data!.id } })
+            }>
+            <Text>Edit session</Text>
+          </Button>
+          <Button
+            variant="ghost"
+            onPress={confirmDelete}
+            disabled={deleteSession.isPending}
+            className={cn(deleteSession.isPending && 'opacity-50')}>
+            <Text className="text-destructive">
+              {deleteSession.isPending ? 'Deleting…' : 'Delete session'}
+            </Text>
+          </Button>
         </View>
       </ScrollView>
     </>
