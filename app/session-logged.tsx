@@ -2,11 +2,12 @@ import { Enter } from '@/components/enter';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useSession } from '@/hooks/use-sessions';
+import { usePreviousLesson, useSession } from '@/hooks/use-sessions';
 import { useTrainingStats } from '@/hooks/use-training-stats';
+import { formatDateOnly } from '@/lib/dates';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CheckIcon, LightbulbIcon } from 'lucide-react-native';
-import { View } from 'react-native';
+import { CheckIcon, CircleIcon, HistoryIcon, LightbulbIcon } from 'lucide-react-native';
+import { ScrollView, View } from 'react-native';
 import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,72 +15,86 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const CHECK_ENTER = ZoomIn.springify().damping(12).reduceMotion(ReduceMotion.System);
 
 /**
- * Shown once, right after logging a session (it replaces the log form).
- * Quotes the lesson back and shows progress, to make the moment land:
- * "I cemented what I learned, and I'm progressing."
+ * Shown once, right after logging a session (it replaces the log form). It's about
+ * the learning, not totals (Home has those):
+ *   - Session #N: every log is a small milestone
+ *   - this session's lesson, quoted back
+ *   - the focus items set for next time
+ *   - the last lesson written before this one, recalled to help it stick
  */
 export default function SessionLoggedScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const session = useSession(id);
+  const previous = usePreviousLesson(session.data);
   const stats = useTrainingStats();
 
-  // Never show numbers from before this session: wait for the refetch to finish.
-  const fresh = stats.data && !stats.isFetching ? stats.data : undefined;
+  // Never show a count from before this session: wait for the refetch to finish.
+  const sessionNumber = stats.data && !stats.isFetching ? stats.data.totalSessions : undefined;
   const notes = session.data?.notes?.trim();
-  const focusCount = session.data?.focusItems.length ?? 0;
+  const focusItems = session.data?.focusItems ?? [];
+  const pastLesson = previous.data?.notes?.trim();
 
   return (
     <View
-      className="flex-1 justify-between bg-background px-6"
-      style={{ paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }}>
-      <View className="gap-8">
-        <View className="items-center gap-4">
+      className="flex-1 bg-background"
+      style={{ paddingTop: insets.top + 32, paddingBottom: insets.bottom + 16 }}>
+      <ScrollView className="flex-1" contentContainerClassName="gap-6 px-6 pb-6">
+        <View className="items-center gap-3">
           {/* className goes on the inner View: NativeWind skips Reanimated's Animated.View. */}
           <Animated.View entering={CHECK_ENTER}>
             <View className="size-20 items-center justify-center rounded-full bg-primary">
               <Icon as={CheckIcon} className="size-10 text-primary-foreground" strokeWidth={3} />
             </View>
           </Animated.View>
-          <Enter order={2}>
+          <Enter order={2} className="items-center gap-1">
             <Text variant="h1" className="text-3xl">
               Session logged
+            </Text>
+            <Text className="text-lg text-primary font-heading">
+              {sessionNumber !== undefined ? `Session #${sessionNumber}` : ' '}
             </Text>
           </Enter>
         </View>
 
         <Enter order={4} className="gap-2 rounded-2xl border border-primary/30 bg-primary/10 p-5">
-          <View className="flex-row items-center gap-2">
-            <Icon as={LightbulbIcon} className="size-4 text-primary" />
-            <Text className="text-xs uppercase tracking-widest text-primary font-semibold">
-              What I learned
-            </Text>
-          </View>
+          <Label icon={LightbulbIcon} className="text-primary">
+            What I learned
+          </Label>
           {session.isPending ? (
-            <Text className="text-muted-foreground"> </Text>
+            <Text> </Text>
           ) : notes ? (
             <Text className="text-lg leading-7">“{notes}”</Text>
           ) : (
             <Text className="text-muted-foreground">
-              {focusCount > 0
-                ? `${plural(focusCount, 'focus item')} set for next time.`
-                : 'No notes this time. You can add what you learned from the session’s page.'}
+              No notes this time. You can add what you learned from the session’s page.
             </Text>
           )}
         </Enter>
 
-        <Enter order={6} className="flex-row gap-2">
-          <Stat
-            value={fresh ? String(fresh.sessionsSincePromotion ?? fresh.totalSessions) : undefined}
-            label={
-              fresh && fresh.sessionsSincePromotion === null ? 'Sessions logged' : 'Since promotion'
-            }
-          />
-          <Stat value={fresh ? `${fresh.streakWeeks} wk` : undefined} label="Streak" />
-        </Enter>
-      </View>
+        {focusItems.length > 0 ? (
+          <Enter order={6} className="gap-3">
+            <Label icon={CircleIcon}>Next time</Label>
+            {focusItems.map((item) => (
+              <View key={item.id} className="flex-row items-start gap-3">
+                <Icon as={CircleIcon} className="mt-0.5 size-5 text-muted-foreground" />
+                <Text className="flex-1">{item.body}</Text>
+              </View>
+            ))}
+          </Enter>
+        ) : null}
 
-      <Enter order={8}>
+        {pastLesson && previous.data ? (
+          <Enter order={8} className="gap-2 rounded-2xl border border-border bg-card p-5">
+            <Label icon={HistoryIcon}>
+              {`Last time you learned · ${formatDateOnly(previous.data.trained_on)}`}
+            </Label>
+            <Text className="leading-6 text-muted-foreground">“{pastLesson}”</Text>
+          </Enter>
+        ) : null}
+      </ScrollView>
+
+      <Enter order={10} className="px-6">
         <Button size="lg" onPress={() => router.back()}>
           <Text>Done</Text>
         </Button>
@@ -88,20 +103,25 @@ export default function SessionLoggedScreen() {
   );
 }
 
-function Stat({ value, label }: { value: string | undefined; label: string }) {
+function Label({
+  icon,
+  className,
+  children,
+}: {
+  icon: typeof CircleIcon;
+  className?: string;
+  children: string;
+}) {
   return (
-    <View
-      className="flex-1 gap-0.5 rounded-xl border border-border bg-card p-4"
-      accessible
-      accessibilityLabel={`${label}: ${value ?? 'loading'}`}>
-      <Text className="text-3xl font-heading">{value ?? '–'}</Text>
-      <Text className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
-        {label}
+    <View className="flex-row items-center gap-2">
+      <Icon
+        as={icon}
+        className={className ? `size-4 ${className}` : 'size-4 text-muted-foreground'}
+      />
+      <Text
+        className={`text-xs uppercase tracking-widest font-semibold ${className ?? 'text-muted-foreground'}`}>
+        {children}
       </Text>
     </View>
   );
-}
-
-function plural(count: number, word: string) {
-  return `${count} ${count === 1 ? word : `${word}s`}`;
 }
