@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Text } from '@/components/ui/text';
 import { COMPLETED_VISIBLE_MS, type FollowUp } from '@/hooks/use-follow-ups';
+import { haptics } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
@@ -26,18 +27,24 @@ export function FocusItemRow({
 }) {
   const done = !!item.completed_at;
 
+  function toggle(completed: boolean) {
+    // A light tap only when ticking done, not on undo.
+    if (completed) haptics.ticked();
+    onToggle(completed);
+  }
+
   return (
     <View className="flex-row items-center gap-3 overflow-hidden rounded-xl border border-border bg-card px-4 py-3.5">
       <Checkbox
         checked={done}
-        onCheckedChange={(checked) => onToggle(checked)}
+        onCheckedChange={toggle}
         accessibilityLabel={done ? `Reopen ${item.body}` : `Mark ${item.body} done`}
       />
-      <Pressable className="flex-1" onPress={() => onToggle(!done)}>
+      <Pressable className="flex-1" onPress={() => toggle(!done)}>
         <Text className={cn(done && 'text-muted-foreground line-through')}>{item.body}</Text>
       </Pressable>
       {done ? (
-        <Button variant="ghost" size="sm" className="h-7 px-2" onPress={() => onToggle(false)}>
+        <Button variant="ghost" size="sm" className="h-7 px-2" onPress={() => toggle(false)}>
           <Text>Undo</Text>
         </Button>
       ) : null}

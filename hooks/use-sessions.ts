@@ -101,3 +101,38 @@ export function useSession(id: string | undefined) {
     enabled: !!isSignedIn && !!id,
   });
 }
+
+export type PastLesson = Pick<Session, 'id' | 'trained_on' | 'notes'>;
+
+/**
+ * The most recent lesson ("What I learned") from BEFORE the given session, for the
+ * recall on the Session logged screen. Skips sessions without notes, so it's the
+ * last lesson actually written down. "Before" = earlier date, or the same date
+ * but created earlier. Null if there isn't one yet.
+ */
+export function usePreviousLesson(session: Session | null | undefined) {
+  const { userId, isSignedIn } = useAuth();
+
+  return useQuery({
+    queryKey: [...queryKeys.sessions(userId), 'previous-lesson', session?.id] as const,
+    queryFn: async (): Promise<PastLesson | null> => {
+      const { trained_on, created_at } = session!;
+      const { data, error } = await supabase
+        .from('sessions')
+        .select('id, trained_on, notes')
+        .not('notes', 'is', null)
+        .neq('notes', '')
+        // created_at is quoted: timestamps contain characters PostgREST treats as syntax.
+        .or(
+          `trained_on.lt.${trained_on},and(trained_on.eq.${trained_on},created_at.lt."${created_at}")`
+        )
+        .order('trained_on', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!isSignedIn && !!session,
+  });
+}

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { useUpdateSession } from '@/hooks/use-session-mutations';
 import { useSession, type SessionDetail } from '@/hooks/use-sessions';
+import { haptics } from '@/lib/haptics';
 import type { SessionFormInput } from '@/lib/session-schema';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as React from 'react';
@@ -65,7 +66,14 @@ function EditForm({ session }: { session: SessionDetail }) {
       submitLabel="Save changes"
       isSubmitting={updateSession.isPending}
       submitError={updateSession.error?.message ?? null}
-      onSubmit={(values) => updateSession.mutate(values, { onSuccess: () => router.back() })}
+      onSubmit={(values) =>
+        updateSession.mutate(values, {
+          onSuccess: () => {
+            haptics.saved();
+            router.back();
+          },
+        })
+      }
       onCancel={() => router.back()}
     />
   );

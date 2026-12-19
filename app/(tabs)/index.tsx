@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { useTrainingStats, type TrainingStats } from '@/hooks/use-training-stats';
 import { formatTodayLong } from '@/lib/dates';
+import { Enter } from '@/components/enter';
 import { formatDuration } from '@/lib/sessions';
 import { PlusIcon } from 'lucide-react-native';
 import { Input } from '@/components/ui/input';
@@ -46,23 +47,24 @@ export default function HomeScreen() {
       contentContainerStyle={{ paddingTop: insets.top + 16 }}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-      <View className="gap-1">
+      {/* Each block fades up once, a beat after the one above (lib/motion). */}
+      <Enter order={0} className="gap-1">
         <Text className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">
           {formatTodayLong()}
         </Text>
         <Text variant="h3" className="text-3xl">
           {profile ? `Ready to roll, ${profile.display_name}` : 'Ready to roll'}
         </Text>
-      </View>
+      </Enter>
 
       {profile ? (
-        <View className="gap-2">
+        <Enter order={1} className="gap-2">
           <BeltBar belt={profile.belt_color} stripes={profile.belt_stripes} />
           <BeltProgress stats={stats.data} />
-        </View>
+        </Enter>
       ) : null}
 
-      <View className="flex-row gap-2">
+      <Enter order={2} className="flex-row gap-2">
         <StatTile value={stats.data?.sessionsThisWeek} label="This week" />
         <StatTile value={stats.data ? `${stats.data.streakWeeks} wk` : undefined} label="Streak" />
         <StatTile
@@ -70,17 +72,23 @@ export default function HomeScreen() {
           label="Mat time"
           hint="this month"
         />
-      </View>
+      </Enter>
 
-      <Link href="/log-session" asChild>
-        <Button size="lg">
-          <Icon as={PlusIcon} className="size-5 text-primary-foreground" />
-          <Text>Log session</Text>
-        </Button>
-      </Link>
+      <Enter order={3}>
+        <Link href="/log-session" asChild>
+          <Button size="lg">
+            <Icon as={PlusIcon} className="size-5 text-primary-foreground" />
+            <Text>Log session</Text>
+          </Button>
+        </Link>
+      </Enter>
 
-      <FocusSection query={followUps} />
-      <RecentSessionsSection query={sessions} />
+      <Enter order={4}>
+        <FocusSection query={followUps} />
+      </Enter>
+      <Enter order={5}>
+        <RecentSessionsSection query={sessions} />
+      </Enter>
     </ScrollView>
   );
 }
