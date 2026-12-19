@@ -122,6 +122,7 @@ function Routes() {
       <Stack.Protected guard={!!isSignedIn && hasProfile}>
         <Stack.Screen name="(tabs)" options={TABS_SCREEN_OPTIONS} />
         <Stack.Screen name="log-session" options={LOG_SESSION_SCREEN_OPTIONS} />
+        <Stack.Screen name="session-logged" options={SESSION_LOGGED_SCREEN_OPTIONS} />
         <Stack.Screen name="session/[id]/index" options={SESSION_DETAIL_SCREEN_OPTIONS} />
         <Stack.Screen name="session/[id]/edit" options={EDIT_SESSION_SCREEN_OPTIONS} />
         <Stack.Screen name="edit-profile" options={EDIT_PROFILE_SCREEN_OPTIONS} />
@@ -162,6 +163,13 @@ const EDIT_SESSION_SCREEN_OPTIONS = {
   presentation: 'fullScreenModal',
   headerShown: false,
   title: 'Edit session',
+} as const;
+
+// Replaces the log form after a save; Done (or a swipe down) returns to Home.
+const SESSION_LOGGED_SCREEN_OPTIONS = {
+  presentation: 'fullScreenModal',
+  headerShown: false,
+  title: 'Session logged',
 } as const;
 
 const LOG_SESSION_SCREEN_OPTIONS = {
