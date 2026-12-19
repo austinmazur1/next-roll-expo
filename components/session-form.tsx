@@ -159,7 +159,7 @@ export function SessionForm({
         name="notes"
         render={({ field }) => (
           <Field
-            label="Notes (optional)"
+            label="What I learned (optional)"
             hint={`${field.value.length}/${NOTES_MAX}`}
             error={errors.notes?.message}>
             <Input
@@ -167,11 +167,11 @@ export function SessionForm({
               value={field.value}
               onChangeText={field.onChange}
               onBlur={field.onBlur}
-              placeholder="How did it go?"
+              placeholder="The detail that clicked today…"
               multiline
               textAlignVertical="top"
               maxLength={NOTES_MAX}
-              accessibilityLabel="Notes"
+              accessibilityLabel="What I learned"
             />
           </Field>
         )}

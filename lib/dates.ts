@@ -40,3 +40,28 @@ export function formatTodayLong() {
     day: 'numeric',
   });
 }
+
+/** 'YYYY-MM-DD' -> its month, e.g. '2026-12', for grouping. */
+export function monthOf(value: string) {
+  return value.slice(0, 7);
+}
+
+/** '2026-12' -> "December" this year, "December 2025" for earlier years. */
+export function formatMonthHeading(month: string) {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, {
+    month: 'long',
+    ...(y === new Date().getFullYear() ? {} : { year: 'numeric' }),
+  });
+}
+
+/** 'YYYY-MM-DD' -> "Thursday, Dec 18" this year, "Saturday, Dec 13, 2025" otherwise. */
+export function formatDateOnlyLong(value: string) {
+  const date = parseDateOnly(value);
+  return date.toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+  });
+}
